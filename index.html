@@ -451,8 +451,8 @@
     </div>
 
     <div class="card hero">
-      <h2>Nuvvu ekkadi varaku gurtu pettukunnav?</h2>
-      <p>100 MCQs, phase-wise. Prati question ki instant answer &amp; Marvel character reaction. Prati phase ki 100-point score and oka MCU character. Score maree low unte Doomsday entry reject!</p>
+      <h2>How well do you remember the MCU?</h2>
+      <p>100 MCQs, phase by phase. Get instant answers and Marvel character reactions for every question, a 100-point score and MCU character per phase, and a Doomsday eligibility check at the end.</p>
       <div class="chips">
         <span class="chip"><b>6</b> Phases</span>
         <span class="chip"><b>100</b> Questions</span>
@@ -460,11 +460,11 @@
         <span class="chip"><b>Doomsday</b> Check</span>
       </div>
 
-      <label class="fld"><span>Your name (leaderboard lo ide kanipistundi)</span>
+      <label class="fld"><span>Your name (shown on the leaderboard)</span>
         <input id="nameInput" type="text" maxlength="28" autocomplete="name" placeholder="Type your name" />
       </label>
       <label class="fld"><span>Group / batch (optional)</span>
-        <input id="squadInput" type="text" maxlength="24" placeholder="e.g. Hostel Boys / Team B" />
+        <input id="squadInput" type="text" maxlength="24" placeholder="e.g. Avengers Squad / Team B" />
       </label>
 
       <button class="btn" id="startBtn">Start the quiz</button>
@@ -580,7 +580,7 @@
 <div class="modal" id="setupModal">
   <div class="card">
     <h3>Shared leaderboard setup</h3>
-    <p>Free Supabase project create chesi, table create chesi, URL + anon public key ikkada paste cheyyi. Tarvata "Get share link" tho vachina link ni friends ki pampinchu.</p>
+    <p>Create a free Supabase project and table, then paste your project URL and anon public key here. Use "Get share link" to send the configured quiz link to your friends.</p>
     <label class="fld"><span>Supabase project URL</span>
       <input id="cfgUrl" type="url" placeholder="https://xxxxxxxx.supabase.co" />
     </label>
@@ -1158,7 +1158,7 @@ function updateHud(){
 
 function startQuiz(){
   var name = el("nameInput").value.trim().replace(/\s+/g," ");
-  if(name.length < 2){ toast("Name kottu (min 2 letters) — leaderboard lo ide kanipistundi."); el("nameInput").focus(); return; }
+  if(name.length < 2){ toast("Enter your name (at least 2 characters) — this appears on the leaderboard."); el("nameInput").focus(); return; }
   var squad = el("squadInput").value.trim().replace(/\s+/g," ");
   writeJSON(LS.profile, { name:name, squad:squad });
   S = { name:name, squad:squad, i:0, answers:[], locked:false, total:0, correctCount:0, answeredCount:0, streak:0, submitted:false, finished:false };
@@ -1407,7 +1407,7 @@ async function submitScore(){
 
   if(!cloudReady()){
     st.className = "status";
-    st.textContent = "Score saved on this device. Shared leaderboard configure cheyyaledu — host setup chudandi.";
+    st.textContent = "Score saved on this device. Shared leaderboard is not configured — check host setup.";
     return;
   }
 
@@ -1448,7 +1448,7 @@ async function openLeaderboard(){
   }
 
   if(!rows || !rows.length){
-    body.innerHTML = '<div class="muted">Innka evaru play cheyyaleru. Nuvve first!</div>' +
+    body.innerHTML = '<div class="muted">No one has played yet. Be the first!</div>' +
                      (err ? '<div class="status err">' + esc(err) + '</div>' : '');
     return;
   }
@@ -1486,7 +1486,7 @@ function shareResult(){
     lines.push("  " + p.name + ": " + st.correct + "/" + st.total + " (" + pp + "%) — " + PHASE_CHARS[p.id][bandFor(pp)].n);
   });
   var u = new URL(location.href); u.hash = "";
-  lines.push("Nuvvu try chey: " + u.toString());
+  lines.push("Try it yourself: " + u.toString());
   var text = lines.join("\n");
 
   if(navigator.share){
@@ -1497,7 +1497,7 @@ function shareResult(){
 }
 function copyText(text){
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(function(){ toast("Result copy ayyindi — paste cheyyi."); },
+    navigator.clipboard.writeText(text).then(function(){ toast("Result copied — ready to paste!"); },
       function(){ fallbackCopy(text); });
   } else { fallbackCopy(text); }
 }
@@ -1505,8 +1505,8 @@ function fallbackCopy(text){
   var ta = document.createElement("textarea");
   ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
   document.body.appendChild(ta); ta.select();
-  try{ document.execCommand("copy"); toast("Result copy ayyindi — paste cheyyi."); }
-  catch(e){ toast("Copy kudaraledu. Screenshot teesuko."); }
+  try{ document.execCommand("copy"); toast("Result copied — ready to paste!"); }
+  catch(e){ toast("Could not copy automatically. Please take a screenshot."); }
   document.body.removeChild(ta);
 }
 
@@ -1521,14 +1521,14 @@ function openSetup(){
 function saveCfg(){
   var url = el("cfgUrl").value.trim().replace(/\/+$/,"");
   var key = el("cfgKey").value.trim();
-  if(!url || !key){ el("cfgStatus").className = "status err"; el("cfgStatus").textContent = "Rendu fields kavali."; return; }
+  if(!url || !key){ el("cfgStatus").className = "status err"; el("cfgStatus").textContent = "Both fields are required."; return; }
   writeJSON(LS.cfg, { url:url, key:key, table:"mcu_quiz_scores" });
   el("cfgStatus").className = "status ok";
-  el("cfgStatus").textContent = "Saved. Leaderboard shared mode lo untundi.";
+  el("cfgStatus").textContent = "Saved. Leaderboard is now in shared mode.";
 }
 function makeShareLink(){
   var c = getCfg();
-  if(!c.url || !c.key){ el("cfgStatus").className = "status err"; el("cfgStatus").textContent = "Mundu URL and key save cheyyi."; return; }
+  if(!c.url || !c.key){ el("cfgStatus").className = "status err"; el("cfgStatus").textContent = "Please save the URL and key first."; return; }
   var u = new URL(location.href); u.hash = "";
   u.search = "?sb=" + encodeURIComponent(c.url) + "&sbk=" + encodeURIComponent(c.key);
   var link = u.toString();
@@ -1562,7 +1562,7 @@ function makeShareLink(){
     toast("100 questions, 6 phases. Instant Marvel character reactions on every answer. Score 35%+ to be eligible for Doomsday!");
   });
   el("quitBtn").addEventListener("click", function(){
-    if(confirm("Quiz aapesi login ki vellala? Ippati varaku answers save avvavu.")){ S = null; show("screen-login"); }
+    if(confirm("Quit the quiz and return to the start screen? Your current progress will not be saved.")){ S = null; show("screen-login"); }
   });
   el("againBtn").addEventListener("click", function(){
     S = null; el("loginStatus").textContent = ""; show("screen-login");
