@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090f">
+<title>Marvel Quizz · 100 MCQs (Phase 1-6)</title>
+<style>
+  :root{
+    --bg:#07090f; --card:#111a2b; --card2:#16223a; --line:rgba(255,255,255,.11);
+    --txt:#eaf0ff; --muted:#98a6c6; --gold:#e8b64c; --gold2:#f6d488;
+    --red:#d33b45; --green:#2fbf71; --blue:#4a8cff; --violet:#8b6cff;
+    --shadow:0 18px 45px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--txt); background:var(--bg); min-height:100vh; line-height:1.5;
+    background-image:
+      radial-gradient(900px 520px at 12% -8%, rgba(232,182,76,.16), transparent 60%),
+      radial-gradient(800px 520px at 92% 4%, rgba(74,140,255,.16), transparent 62%),
+      radial-gradient(700px 500px at 50% 108%, rgba(211,59,69,.14), transparent 60%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:780px;margin:0 auto;padding:22px 16px 56px}
+  .screen{display:none;animation:fade .32s ease both}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .brand .mark{
+    width:44px;height:44px;border-radius:12px;flex:0 0 auto;
+    background:linear-gradient(145deg,var(--gold),#b8232f);
+    display:grid;place-items:center;font-weight:900;font-size:15px;color:#0b0d14;letter-spacing:.5px;
+    box-shadow:0 8px 22px rgba(232,182,76,.28);
+  }
+  .brand h1{margin:0;font-size:17px;letter-spacing:.4px;text-transform:uppercase}
+  .brand p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
+    border:1px solid var(--line); border-radius:18px; padding:20px; box-shadow:var(--shadow);
+    backdrop-filter:blur(6px);
+  }
+  .hero h2{margin:6px 0 8px;font-size:26px;line-height:1.2;letter-spacing:-.2px}
+  .hero p{margin:0 0 18px;color:var(--muted);font-size:14.5px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+  .chip{font-size:11.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.03)}
+  .chip b{color:var(--gold)}
+
+  label.fld{display:block;margin:0 0 14px}
+  label.fld span{display:block;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  input[type=text],input[type=url],input[type=password]{
+    width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);
+    background:rgba(4,7,13,.65);color:var(--txt);font-size:15.5px;font-family:inherit;outline:none;
+  }
+  input:focus{border-color:rgba(232,182,76,.65);box-shadow:0 0 0 3px rgba(232,182,76,.13)}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:14px 18px;border-radius:13px;border:0;cursor:pointer;
+    font-size:15.5px;font-weight:700;font-family:inherit;letter-spacing:.2px;
+    background:linear-gradient(145deg,var(--gold2),var(--gold));color:#12100a;
+    transition:transform .12s ease,filter .12s ease;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.4)}
+  .btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:600}
+  .btn.small{padding:11px 14px;font-size:14px}
+  .btn.wa{background:linear-gradient(145deg,#39d17a,#1faa5c);color:#04150c}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:430px){.row2{grid-template-columns:1fr}}
+
+  /* quiz header */
+  .qhead{position:sticky;top:0;z-index:5;padding:10px 0 12px;background:linear-gradient(180deg,var(--bg) 62%,rgba(7,9,15,0))}
+  .qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;color:var(--muted)}
+  .pill{font-size:11.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:5px 11px;border-radius:999px;border:1px solid rgba(232,182,76,.45);color:var(--gold);background:rgba(232,182,76,.09);white-space:nowrap}
+  .track{height:6px;border-radius:99px;background:rgba(255,255,255,.09);margin-top:10px;overflow:hidden}
+  .bar{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--red));transition:width .3s ease}
+
+  .qtext{font-size:19px;line-height:1.42;margin:16px 0 18px;font-weight:650;letter-spacing:-.1px}
+  @media(min-width:620px){.qtext{font-size:21px}}
+
+  .opts{display:grid;gap:10px}
+  .opt{
+    display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;
+    padding:14px 15px;border-radius:13px;border:1px solid var(--line);
+    background:rgba(255,255,255,.028);color:var(--txt);font-size:15.2px;font-family:inherit;
+    cursor:pointer;transition:background .14s,border-color .14s,transform .1s;
+  }
+  .opt:hover:not(:disabled){background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.22)}
+  .opt:active:not(:disabled){transform:scale(.995)}
+  .opt:disabled{cursor:default}
+  .opt .key{
+    flex:0 0 auto;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+    font-size:12.5px;font-weight:800;background:rgba(255,255,255,.09);color:var(--muted);
+  }
+  .opt .txt{flex:1 1 auto}
+  .opt.correct{border-color:rgba(47,191,113,.85);background:rgba(47,191,113,.15)}
+  .opt.correct .key{background:var(--green);color:#04150c}
+  .opt.wrong{border-color:rgba(211,59,69,.85);background:rgba(211,59,69,.15)}
+  .opt.wrong .key{background:var(--red);color:#fff}
+  .opt.picked{outline:2px solid rgba(255,255,255,.16);outline-offset:1px}
+
+  .feedback{margin-top:14px;border-radius:13px;padding:0;max-height:0;overflow:hidden;opacity:0;transition:.25s}
+  .feedback.show{max-height:260px;opacity:1;padding:13px 15px}
+  .feedback.ok{background:rgba(47,191,113,.12);border:1px solid rgba(47,191,113,.42)}
+  .feedback.no{background:rgba(211,59,69,.12);border:1px solid rgba(211,59,69,.42)}
+  .fb-title{font-weight:800;font-size:13.5px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:4px}
+  .feedback.ok .fb-title{color:#5ee49b}
+  .feedback.no .fb-title{color:#ff8890}
+  .fb-body{font-size:14.3px;color:#dbe4f7}
+  .fb-body b{color:#fff}
+
+  .nav{margin-top:16px}
+
+  /* phase summary */
+  .bigscore{font-size:46px;font-weight:900;letter-spacing:-1.5px;line-height:1}
+  .bigscore small{font-size:19px;color:var(--muted);font-weight:700;letter-spacing:0}
+  .charCard{
+    margin:18px 0;padding:18px;border-radius:16px;border:1px solid rgba(232,182,76,.4);
+    background:linear-gradient(150deg,rgba(232,182,76,.16),rgba(184,35,47,.12));
+  }
+  .charCard .lbl{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);font-weight:800}
+  .charCard .nm{font-size:26px;font-weight:900;margin:6px 0 4px;letter-spacing:-.4px}
+  .charCard .tg{font-size:14px;color:#d9e2f6;font-style:italic}
+
+  .pgrid{display:grid;gap:9px;margin:16px 0}
+  .prow{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+  .prow .pn{flex:0 0 auto;font-size:11.5px;font-weight:800;color:var(--gold);letter-spacing:.5px;width:62px}
+  .prow .pc{flex:1 1 auto;font-size:14.6px;font-weight:700}
+  .prow .ps{flex:0 0 auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  details.review{margin-top:16px;border:1px solid var(--line);border-radius:13px;padding:12px 14px;background:rgba(255,255,255,.025)}
+  details.review summary{cursor:pointer;font-weight:700;font-size:14.2px;list-style:none}
+  details.review summary::-webkit-details-marker{display:none}
+  details.review summary::before{content:"+ ";color:var(--gold);font-weight:900}
+  details.review[open] summary::before{content:"– "}
+  .rev-item{padding:11px 0;border-top:1px dashed var(--line);font-size:14px}
+  .rev-item:first-of-type{border-top:0}
+  .rev-q{font-weight:650;margin-bottom:5px}
+  .rev-a{color:var(--muted);font-size:13.4px}
+  .rev-a .bad{color:#ff8f96}
+  .rev-a .good{color:#63e5a0}
+
+  /* leaderboard */
+  table.lb{width:100%;border-collapse:collapse;font-size:14px}
+  table.lb th{text-align:left;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:8px 6px;border-bottom:1px solid var(--line)}
+  table.lb td{padding:11px 6px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
+  table.lb tr.me td{background:rgba(232,182,76,.1)}
+  .rk{font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;width:34px}
+  .nmcell{font-weight:700}
+  .nmcell small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+  .sc{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+  .sc small{color:var(--muted);font-weight:600}
+
+  .status{font-size:13.4px;color:var(--muted);margin-top:10px;min-height:20px}
+  .status.err{color:#ff9aa1}
+  .status.ok{color:#63e5a0}
+  .muted{color:var(--muted);font-size:13.5px}
+  .center{text-align:center}
+  .spacer{height:12px}
+  .foot{margin-top:26px;text-align:center;font-size:11.5px;color:rgba(152,166,198,.7);letter-spacing:.3px}
+  .linkbtn{background:none;border:0;color:var(--muted);font-size:12.5px;text-decoration:underline;cursor:pointer;font-family:inherit;padding:6px}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    background:#1b2438;border:1px solid var(--line);color:var(--txt);padding:11px 18px;border-radius:12px;
+    font-size:14px;box-shadow:var(--shadow);transition:.25s;z-index:60;max-width:88vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .modal{position:fixed;inset:0;background:rgba(3,5,10,.8);display:none;place-items:center;padding:18px;z-index:70}
+  .modal.open{display:grid}
+  .modal .card{max-width:520px;width:100%;max-height:88vh;overflow:auto}
+  .modal h3{margin:0 0 6px;font-size:18px}
+  .modal p{margin:0 0 14px;font-size:13.4px;color:var(--muted)}
+  .modal code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= LOGIN ================= -->
+  <section id="screen-login" class="screen active">
+    <div class="brand">
+      <div class="mark">MCU</div>
+      <div>
+        <h1>Marvel Quizz</h1>
+        <p>Phase 1 to Phase 6 &middot; 100 core story points</p>
+      </div>
+    </div>
+
+    <div class="card hero">
+      <h2>Nuvvu ekkadi varaku gurtu pettukunnav?</h2>
+      <p>100 MCQs, phase-wise. Prati question ki instant answer. Prati phase ki 100-point score and oka MCU character. Last lo overall character + shared leaderboard.</p>
+      <div class="chips">
+        <span class="chip"><b>6</b> Phases</span>
+        <span class="chip"><b>100</b> Questions</span>
+        <span class="chip"><b>Instant</b> feedback</span>
+        <span class="chip"><b>~15</b> min</span>
+      </div>
+
+      <label class="fld"><span>Your name (leaderboard lo ide kanipistundi)</span>
+        <input id="nameInput" type="text" maxlength="28" autocomplete="name" placeholder="Type your name" />
+      </label>
+      <label class="fld"><span>Group / batch (optional)</span>
+        <input id="squadInput" type="text" maxlength="24" placeholder="e.g. Hostel Boys / Team B" />
+      </label>
+
+      <button class="btn" id="startBtn">Start the quiz</button>
+      <div class="spacer"></div>
+      <div class="row2">
+        <button class="btn ghost small" id="lbBtn">Leaderboard</button>
+        <button class="btn ghost small" id="rulesBtn">How it works</button>
+      </div>
+      <div class="status" id="loginStatus"></div>
+    </div>
+
+    <div class="foot">
+      <span id="stamp">Marvel Quizz v1.2</span><br>
+      <button class="linkbtn" id="setupBtn">Leaderboard setup (host only)</button>
+    </div>
+  </section>
+
+  <!-- ================= QUIZ ================= -->
+  <section id="screen-quiz" class="screen">
+    <div class="qhead">
+      <div class="qtop">
+        <span class="pill" id="qPhase">Phase 1</span>
+        <span id="qNum">Question 1 of 100</span>
+      </div>
+      <div class="track"><div class="bar" id="bar"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="muted" id="qPhaseName" style="margin-bottom:2px"></div>
+      <div class="qtext" id="qText"></div>
+      <div class="opts" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="nav"><button class="btn" id="nextBtn" disabled>Next question</button></div>
+    </div>
+    <div class="foot"><button class="linkbtn" id="quitBtn">Quit quiz</button></div>
+  </section>
+
+  <!-- ================= PHASE SUMMARY ================= -->
+  <section id="screen-phase" class="screen">
+    <div class="card">
+      <div class="muted" id="psPhase">Phase 1 complete</div>
+      <div class="bigscore" id="psScore">0<small>/16</small></div>
+      <div class="muted" id="psPct" style="margin-top:4px"></div>
+
+      <div class="charCard">
+        <div class="lbl">Your Phase Character</div>
+        <div class="nm" id="psChar">—</div>
+        <div class="tg" id="psTag">—</div>
+      </div>
+
+      <div class="muted" id="psNote"></div>
+      <div class="spacer"></div>
+      <button class="btn" id="psContinue">Continue</button>
+    </div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section id="screen-result" class="screen">
+    <div class="card">
+      <div class="muted" id="rsName">—</div>
+      <div class="bigscore" id="rsScore">0<small>/100</small></div>
+      <div class="muted" id="rsPct" style="margin-top:4px"></div>
+
+      <div class="charCard">
+        <div class="lbl">Your MCU Character</div>
+        <div class="nm" id="rsChar">—</div>
+        <div class="tg" id="rsTag">—</div>
+      </div>
+
+      <div class="muted" style="font-weight:700;color:var(--txt);font-size:14px;margin-bottom:2px">Phase-wise characters</div>
+      <div class="pgrid" id="rsGrid"></div>
+
+      <details class="review" id="rsReview">
+        <summary>Review wrong answers</summary>
+        <div id="rsReviewBody"></div>
+      </details>
+
+      <div class="spacer"></div>
+      <div class="status" id="rsStatus"></div>
+      <div class="spacer"></div>
+      <button class="btn" id="shareBtn">Share my result</button>
+      <div class="spacer"></div>
+      <div class="row2">
+        <button class="btn ghost small" id="againBtn">Play again</button>
+        <button class="btn ghost small" id="rsLbBtn">Leaderboard</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LEADERBOARD ================= -->
+  <section id="screen-lb" class="screen">
+    <div class="brand">
+      <div class="mark">LB</div>
+      <div><h1>Leaderboard</h1><p id="lbMode">—</p></div>
+    </div>
+    <div class="card">
+      <div id="lbBody"><div class="muted">Loading...</div></div>
+      <div class="spacer"></div>
+      <button class="btn ghost small" id="lbBack">Back</button>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- setup modal -->
+<div class="modal" id="setupModal">
+  <div class="card">
+    <h3>Shared leaderboard setup</h3>
+    <p>Free Supabase project create chesi, table create chesi, URL + anon public key ikkada paste cheyyi. Tarvata "Get share link" tho vachina link ni friends ki pampinchu.</p>
+    <label class="fld"><span>Supabase project URL</span>
+      <input id="cfgUrl" type="url" placeholder="https://xxxxxxxx.supabase.co" />
+    </label>
+    <label class="fld"><span>Supabase anon public key</span>
+      <input id="cfgKey" type="text" placeholder="eyJhbGciOi..." />
+    </label>
+    <div class="row2">
+      <button class="btn small" id="cfgSave">Save</button>
+      <button class="btn ghost small" id="cfgShare">Get share link</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="status" id="cfgStatus"></div>
+    <div class="spacer"></div>
+    <button class="btn ghost small" id="cfgClose">Close</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   MCU QUIZ ARENA
+   Build: v1.2 (2026-12-11)
+   ============================================================ */
+
+/* --- OPTIONAL: hard-code your backend here so every device works --- */
+var DEFAULT_BACKEND = {
+  url: "",          // e.g. "https://abcdefgh.supabase.co"
+  key: "",          // Supabase anon public key
+  table: "mcu_quiz_scores"
+};
+
+/* ---------------- QUESTION BANK ---------------- */
+var PHASES = [
+  { id:1, name:"Phase 1", sub:"Origins & The Avengers", qs:[
+    {q:"Which terrorist organization captured Tony Stark in Afghanistan, leading him to build the Mark I armor?", o:["HYDRA","Ten Rings","A.I.M.","Black Order"], a:1},
+    {q:"Who recovered the Mark I armor blueprints from the desert and built the Iron Monger suit?", o:["Justin Hammer","Aldrich Killian","Obadiah Stane","Ivan Vanko"], a:2},
+    {q:"What experimental project exposed Bruce Banner to gamma radiation and turned him into the Hulk?", o:["Bio-Tech Force Enhancement Project","Project Pegasus","Project Insight","Weapon X"], a:0},
+    {q:"Who combined Bruce Banner's blood with Super Soldier Serum variants to become the Abomination?", o:["Thaddeus Ross","Samuel Sterns","Glenn Talbot","Emil Blonsky"], a:3},
+    {q:"Which metal in Tony Stark's early Arc Reactor caused severe blood toxicity in Iron Man 2?", o:["Vibranium","Adamantium","Palladium","Uru"], a:2},
+    {q:"Which S.H.I.E.L.D. agent infiltrated Stark Industries under the alias Natalie Rushman?", o:["Natasha Romanoff","Maria Hill","Sharon Carter","Melinda May"], a:0},
+    {q:"Why did Odin banish Thor to Earth and strip his powers in Thor (2011)?", o:["Thor stole the Casket of Ancient Winters","Thor reignited a war with the Frost Giants of Jotunheim","Thor refused the Asgardian throne","Thor shattered the Bifrost Bridge"], a:1},
+    {q:"Which cosmic artifact powered HYDRA's advanced weapons during World War II?", o:["The Aether","The Orb","The Eye of Agamotto","The Tesseract"], a:3},
+    {q:"What intelligence agency did Peggy Carter and Howard Stark co-found after World War II?", o:["S.W.O.R.D.","TVA","S.H.I.E.L.D.","Damage Control"], a:2},
+    {q:"Which Infinity Stone was hidden inside Loki's scepter during the 2012 Battle of New York?", o:["Space Stone","Mind Stone","Reality Stone","Soul Stone"], a:1},
+    {q:"Which S.H.I.E.L.D. agent's death at Loki's hands motivated the original six Avengers to unite?", o:["Phil Coulson","Jasper Sitwell","Nick Fury","Brock Rumlow"], a:0},
+    {q:"How did Tony Stark stop the Chitauri invasion at the end of The Avengers (2012)?", o:["He shattered the Tesseract with Mjolnir","He overloaded Stark Tower's Arc Reactor","He redirected a nuclear missile through the wormhole into the Chitauri mothership","He used Loki's scepter to close the portal"], a:2},
+    {q:"Which alien warlord supplied Loki with the Chitauri army in exchange for the Tesseract?", o:["Ronan the Accuser","Malekith","Ego","Thanos"], a:3},
+    {q:"What was S.H.I.E.L.D.'s secret initiative to use Tesseract energy to build deterrent weapons?", o:["Project Insight","Phase 2","Project Rebirth","The Avengers Initiative"], a:1},
+    {q:"Who was Loki's biological father in Thor (2011)?", o:["Laufey","Bor","Malekith","Surtur"], a:0},
+    {q:"Where did Steve Rogers crash Red Skull's Valkyrie bomber at the end of Captain America: The First Avenger?", o:["Siberia","Sokovia","The Arctic","Wakanda"], a:2}
+  ]},
+  { id:2, name:"Phase 2", sub:"Infinity Stones, HYDRA & Sokovia", qs:[
+    {q:"What regenerative virus did Aldrich Killian use to create super-powered soldiers in Iron Man 3?", o:["Centipede","Extremis","Terrigen","Super Soldier Serum"], a:1},
+    {q:"Who was the actor hired by Aldrich Killian to pose as \"The Mandarin\"?", o:["Maya Hansen","Eric Savin","Justin Hammer","Trevor Slattery"], a:3},
+    {q:"Which Infinity Stone took the fluid form known as the Aether in Thor: The Dark World?", o:["Power Stone","Soul Stone","Reality Stone","Time Stone"], a:2},
+    {q:"To whom did Lady Sif and Volstagg entrust the Aether so two Infinity Stones would not stay in Asgard?", o:["The Collector (Taneleer Tivan)","The Grandmaster","Odin","Doctor Strange"], a:0},
+    {q:"Which HYDRA scientist preserved his consciousness inside a supercomputer bunker in New Jersey?", o:["Baron Strucker","Arnim Zola","Alexander Pierce","Johann Schmidt"], a:1},
+    {q:"What was HYDRA's secret plan in Captain America: The Winter Soldier to eliminate millions of threats using three Helicarriers?", o:["Project Pegasus","Project Rebirth","Project Goliath","Project Insight"], a:3},
+    {q:"Who was revealed to be the brainwashed HYDRA assassin known as the Winter Soldier?", o:["Bucky Barnes","Helmut Zemo","Brock Rumlow","Sam Wilson"], a:0},
+    {q:"On which abandoned planet did Peter Quill retrieve the Orb containing the Power Stone?", o:["Xandar","Knowhere","Morag","Vormir"], a:2},
+    {q:"Which Kree fanatic partnered with Thanos to obtain the Power Stone and destroy Xandar?", o:["Yon-Rogg","Ronan the Accuser","Korath","Dar-Benn"], a:1},
+    {q:"How did the Guardians of the Galaxy survive holding the raw Power Stone on Xandar?", o:["Star-Lord used his Celestial helmet","Groot absorbed the energy into his roots","Drax channeled it through his blades","They shared its energy by linking hands together"], a:3},
+    {q:"Which two enhanced twins initially allied with Ultron in Sokovia before joining the Avengers?", o:["Wanda and Pietro Maximoff","Sam and Sarah Wilson","Billy and Tommy Maximoff","T'Challa and Shuri"], a:0},
+    {q:"What synthetic vibranium android powered by the Mind Stone became an Avenger in Age of Ultron?", o:["Ultron Prime","J.A.R.V.I.S.","Vision","F.R.I.D.A.Y."], a:2},
+    {q:"From which African nation did Ulysses Klaue steal the vibranium used to build Ultron's body?", o:["Talokan","Wakanda","Sokovia","Madripoor"], a:1},
+    {q:"Who succeeded Hank Pym as the new Ant-Man in Ant-Man (2015)?", o:["Darren Cross","Luis","Sonny Burch","Scott Lang"], a:3},
+    {q:"What subatomic dimension did Scott Lang enter and escape from to defeat Yellowjacket?", o:["The Quantum Realm","The Mirror Dimension","The Dark Dimension","The Astral Plane"], a:0},
+    {q:"What item did Thanos put on in the Age of Ultron mid-credits scene while saying, \"Fine, I'll do it myself\"?", o:["The Darkhold","The Ten Rings","The Infinity Gauntlet","The Quantum Bands"], a:2}
+  ]},
+  { id:3, name:"Phase 3", sub:"Civil War & The Infinity Saga Climax", qs:[
+    {q:"Who bombed the UN meeting in Vienna to frame Bucky Barnes and divide the Avengers?", o:["Thaddeus Ross","Helmut Zemo","Brock Rumlow","Alexander Pierce"], a:1},
+    {q:"Which young Queens hero did Tony Stark recruit for the Leipzig/Halle airport battle in Civil War?", o:["Ned Leeds","Miles Morales","Harley Keener","Peter Parker (Spider-Man)"], a:3},
+    {q:"Where did Steve Rogers take Bucky Barnes at the end of Civil War to safely remove his HYDRA brainwashing?", o:["Wakanda","New Asgard","Kamar-Taj","Siberia"], a:0},
+    {q:"Who trained Stephen Strange in the mystic arts at Kamar-Taj?", o:["Wong","Karl Mordo","The Ancient One","Agatha Harkness"], a:2},
+    {q:"How did Doctor Strange defeat Dormammu and save Earth from the Dark Dimension?", o:["He banished Dormammu using the Mirror Dimension","He trapped Dormammu in an endless Time Stone loop until Dormammu agreed to leave","He absorbed Dormammu's power with the Darkhold","He destroyed the Hong Kong Sanctum"], a:1},
+    {q:"Who was Peter Quill's biological father, a Celestial who planted seeds across worlds for \"The Expansion\"?", o:["Yondu Udonta","The High Evolutionary","Arishem","Ego"], a:3},
+    {q:"Who was the winged arms dealer selling salvaged Chitauri technology in Spider-Man: Homecoming?", o:["Adrian Toomes (Vulture)","Quentin Beck (Mysterio)","Mac Gargan","Herman Schultz"], a:0},
+    {q:"Who was Thor's hidden older sister, the Goddess of Death, who shattered Mjolnir in Thor: Ragnarok?", o:["Sylvie","Valkyrie","Hela","Frigga"], a:2},
+    {q:"How did Thor finally stop Hela at the climax of Thor: Ragnarok?", o:["Thor forged Stormbreaker","Loki resurrected Surtur with the Eternal Flame to destroy Asgard and Hela with it","Hulk threw Hela into the Bifrost","Valkyrie trapped her on Sakaar"], a:1},
+    {q:"Who challenged T'Challa for the Wakandan throne and planned to distribute Wakandan weapons globally?", o:["M'Baku","W'Kabi","Ulysses Klaue","Erik Killmonger (N'Jadaka)"], a:3},
+    {q:"Where did Thor travel with Rocket and Groot to forge his axe, Stormbreaker?", o:["Nidavellir","Knowhere","Vormir","Titan"], a:0},
+    {q:"Which planet housed the Soul Stone, requiring the sacrifice of someone the seeker loves?", o:["Titan","Morag","Vormir","Xandar"], a:2},
+    {q:"Whom did Thanos sacrifice on Vormir to obtain the Soul Stone?", o:["Nebula","Gamora","Proxima Midnight","Ebony Maw"], a:1},
+    {q:"Why did Doctor Strange willingly surrender the Time Stone to Thanos on Titan?", o:["Thanos threatened to destroy Earth immediately","Strange lost control of the Eye of Agamotto","Wong ordered him to protect the Sanctum","It was the only path among 14,000,605 futures where the Avengers ultimately win"], a:3},
+    {q:"What was the five-year period after Thanos's snap called on Earth?", o:["The Blip","The Surge","The Convergence","The Incursion"], a:0},
+    {q:"How did Scott Lang escape the Quantum Realm five years after the Snap?", o:["Hank Pym remotely activated the tunnel","Captain Marvel rescued him from subatomic space","A rat walked across the quantum tunnel control panel in a storage van","Tony Stark tracked his suit's beacon"], a:2},
+    {q:"Who sacrificed her life on Vormir in 2014 so Clint Barton could retrieve the Soul Stone during the Time Heist?", o:["Nebula","Natasha Romanoff","Wanda Maximoff","Hope van Dyne"], a:1},
+    {q:"Who used the Nano Gauntlet to snap away Thanos and his army at the cost of his own life in Avengers: Endgame?", o:["Steve Rogers","Bruce Banner","Thor","Tony Stark"], a:3},
+    {q:"Whom did an elderly Steve Rogers pass his Captain America shield to at the end of Avengers: Endgame?", o:["Sam Wilson","Bucky Barnes","John Walker","Sharon Carter"], a:0},
+    {q:"Who used Stark's E.D.I.T.H. drones to create elemental illusions and expose Spider-Man's secret identity?", o:["Norman Osborn","Dimitri Smerdyakov","Quentin Beck (Mysterio)","Brad Davis"], a:2}
+  ]},
+  { id:4, name:"Phase 4", sub:"The Multiverse Unleashed", qs:[
+    {q:"Which New Jersey town did Wanda Maximoff trap inside a reality-altering sitcom Hex out of grief for Vision?", o:["Sokovia","Westview","New Asgard","Madripoor"], a:1},
+    {q:"Which witch infiltrated Westview to steal Wanda's Chaos Magic and named her the Scarlet Witch?", o:["Morgan le Fay","Clea","Wanda-838","Agatha Harkness"], a:3},
+    {q:"Who was initially appointed by the U.S. government as the new Captain America before losing the title?", o:["John Walker","Isaiah Bradley","Joaquin Torres","Lemar Hoskins"], a:0},
+    {q:"Which anti-nationalist group led by Karli Morgenthau opposed the Global Repatriation Council after the Blip?", o:["The Watchdogs","The Tracksuit Mafia","The Flag Smashers","The Ten Rings"], a:2},
+    {q:"Who created the Time Variance Authority (TVA) to prune branched timelines and prevent a Multiversal War?", o:["Victor Timely","He Who Remains","Alioth","Doctor Doom"], a:1},
+    {q:"What giant cloud-like entity at the End of Time consumes pruned timelines and variants?", o:["Galactus","Dormammu","Fin Fang Foom","Alioth"], a:3},
+    {q:"Who was the Russian leader of the Red Room program defeated by Natasha Romanoff and Yelena Belova?", o:["General Dreykov","Alexei Shostakov","Vasily Karpov","Anton Vanko"], a:0},
+    {q:"Who was Shang-Chi's father, the centuries-old leader of the Ten Rings?", o:["Ying Li","Razor Fist","Xu Wenwu","Trevor Slattery"], a:2},
+    {q:"Why did the Eternals rebel against the Celestial Arishem's plan for Earth?", o:["Arishem ordered them to conquer the universe","Earth's Emergence of the Celestial Tiamut would destroy humanity","Deviants took control of the World Forge","Ikaris betrayed them to Thanos"], a:1},
+    {q:"How did Sersi stop the Emergence of the Celestial Tiamut in the Indian Ocean?", o:["She teleported Tiamut into the Sun","Druig put Tiamut to sleep permanently","Ikaris flew into Tiamut's core","She used the Uni-Mind's amplified power to turn Tiamut into marble"], a:3},
+    {q:"Who became Clint Barton's archery protege in New York during Hawkeye?", o:["Kate Bishop","Yelena Belova","Maya Lopez","Cassie Lang"], a:0},
+    {q:"Why did Doctor Strange's Runes of Kof-Kol spell fracture the multiverse in Spider-Man: No Way Home?", o:["Wanda Maximoff disrupted the Sanctum","The Darkhold corrupted Strange's magic","Peter Parker kept altering the spell's conditions while Strange was casting it","Green Goblin threw a pumpkin bomb into the relic"], a:2},
+    {q:"Which three Spider-Man actors united on screen to cure the multiverse villains at the Statue of Liberty?", o:["Tom Holland, Shameik Moore, and Jake Johnson","Tom Holland, Andrew Garfield, and Tobey Maguire","Tom Holland, Nicholas Hammond, and Tobey Maguire","Peter Parker, Miles Morales, and Miguel O'Hara"], a:1},
+    {q:"What was the name of the corrupt book of dark magic Wanda Maximoff used to dreamwalk across realities?", o:["The Book of Vishanti","The Casket of Ancient Winters","The Sacred Timeline Codex","The Darkhold"], a:3},
+    {q:"Which superhero council on Earth-838 was wiped out by the Scarlet Witch during Multiverse of Madness?", o:["The Illuminati","The Midnight Suns","The Thunderbolts","The Squadron Supreme"], a:0},
+    {q:"Which Pakistani-American teenager in Jersey City unlocked hard-light powers through a family bangle?", o:["Riri Williams","America Chavez","Kamala Khan (Ms. Marvel)","Monica Rambeau"], a:2},
+    {q:"Who wielded the Necrosword to slaughter gods across the cosmos in Thor: Love and Thunder?", o:["Malekith","Gorr the God Butcher","Dario Agger","Zeus"], a:1},
+    {q:"Who ruled the underwater vibranium-rich kingdom of Talokan and clashed with Wakanda?", o:["Attuma","N'Jadaka","M'Baku","Namor"], a:3}
+  ]},
+  { id:5, name:"Phase 5", sub:"Multiverse Bridges & New Teams", qs:[
+    {q:"Which exiled Kang variant trapped in the Quantum Realm tried to escape using Scott Lang's Pym Particles?", o:["Immortus","Kang the Conqueror","Rama-Tut","Scarlet Centurion"], a:1},
+    {q:"Who was the geneticist obsessed with creating a \"perfect society\" who created Rocket Raccoon?", o:["Arnim Zola","Mister Sinister","The High Evolutionary","Aldrich Killian"], a:2},
+    {q:"Which Skrull rebel led an extremist faction to infiltrate world governments in Secret Invasion?", o:["Gravik","Talos","G'iah","Veranke"], a:0},
+    {q:"What device at the TVA overloaded when infinite timelines branched out in Loki Season 2?", o:["The Time Ripper","The Quantum Tunnel","The Bifrost","The Temporal Loom"], a:3},
+    {q:"How did Loki save the multiverse at the climax of Loki Season 2?", o:["He restored He Who Remains to the Citadel","He destroyed the Temporal Loom, revived the dying branches with his magic, and holds them together at the End of Time","He pruned every branch except Earth-616","He merged all timelines into Battleworld"], a:1},
+    {q:"Which Kree leader used a Quantum Band to tear open jump points and steal resources for Hala in The Marvels?", o:["Yon-Rogg","Ronan","Dar-Benn","Hala the Accuser"], a:2},
+    {q:"Which X-Men scientist examined Monica Rambeau after she sealed the dimensional tear and woke up in a parallel universe?", o:["Beast (Hank McCoy)","Professor X (Charles Xavier)","Forge","Moira MacTaggert"], a:0},
+    {q:"According to TVA agent Mr. Paradox in Deadpool & Wolverine, what happens to a universe when its \"Anchor Being\" dies?", o:["It immediately triggers an Incursion","It resets back to the Big Bang","Alioth consumes it within seconds","The entire universe slowly decays and dies over thousands of years"], a:3},
+    {q:"Who was the Anchor Being of Deadpool's timeline (Earth-10005) whose death threatened his universe?", o:["Wade Wilson","Logan (Wolverine)","Charles Xavier","Cable"], a:1},
+    {q:"Who was Charles Xavier's telepathic twin sister who ruled the Void and tried to use the Time Ripper?", o:["Emma Frost","Mystique","Cassandra Nova","Jean Grey"], a:2},
+    {q:"What rare metal was discovered inside the calcified remains of the Celestial Tiamut in Captain America: Brave New World?", o:["Adamantium","Vibranium","Uru","Mysterium"], a:0},
+    {q:"Who secretly dosed President Thaddeus Ross with gamma pills, causing him to transform into the Red Hulk?", o:["Helmut Zemo","Sidewinder","Valentina Allegra de Fontaine","Samuel Sterns (The Leader)"], a:3},
+    {q:"What key task did President Ross ask Sam Wilson to undertake before their conflict in Brave New World?", o:["Dismantle S.W.O.R.D.","Rebuild the Avengers","Arrest Bucky Barnes","Invade Wakanda"], a:1},
+    {q:"Who trapped the antiheroes inside a secret O.X.E. vault in Thunderbolts* to erase evidence of illegal experiments?", o:["Thaddeus Ross","Nick Fury","Valentina Allegra de Fontaine","Sharon Carter"], a:2},
+    {q:"Which Project Sentry subject unleashed the darkness-spreading entity known as \"The Void\" in Thunderbolts*?", o:["Bob Reynolds","John Walker","Alexei Shostakov","Taskmaster"], a:0},
+    {q:"What official team name did Valentina publicly give the Thunderbolts at the end of Thunderbolts*?", o:["The Dark Avengers","The West Coast Avengers","The Secret Avengers","The New Avengers"], a:3},
+    {q:"Which former Avengers landmark in Manhattan became the headquarters for the New Avengers?", o:["The Avengers Compound upstate","The Watchtower (formerly Avengers Tower)","The Triskelion","The Baxter Building"], a:1},
+    {q:"Which New York vigilante clashed with Mayor Wilson Fisk in Daredevil: Born Again during Phase 5?", o:["Frank Castle","Luke Cage","Matt Murdock","Danny Rand"], a:2}
+  ]},
+  { id:6, name:"Phase 6", sub:"Road to Avengers: Doomsday", qs:[
+    {q:"Which retro-futuristic alternate universe is home to the Fantastic Four in The Fantastic Four: First Steps?", o:["Earth-616","Earth-828","Earth-838","Earth-10005"], a:1},
+    {q:"Which cosmic entity threatened to devour the Fantastic Four's Earth in First Steps?", o:["Annihilus","Kang","Dormammu","Galactus"], a:3},
+    {q:"Who served as the herald of Galactus who arrived on Earth-828 to mark it for consumption?", o:["Shalla-Bal (Silver Surfer)","Norrin Radd","Terrax","Nova"], a:0},
+    {q:"Whose infant son did Galactus demand in exchange for sparing Earth-828?", o:["Johnny Storm's son","Victor von Doom's son","Reed Richards and Sue Storm's son, Franklin Richards","Ben Grimm's nephew"], a:2},
+    {q:"Who plays Victor von Doom (Doctor Doom), the central antagonist of Avengers: Doomsday?", o:["Mads Mikkelsen","Robert Downey Jr.","Cillian Murphy","Nikolaj Coster-Waldau"], a:1},
+    {q:"Which directing duo returned to direct Avengers: Doomsday after previously helming Infinity War and Endgame?", o:["Jon Watts and Destin Daniel Cretton","Matt Shakman and Jake Schreier","Shawn Levy and Ryan Coogler","Anthony and Joe Russo (The Russo Brothers)"], a:3},
+    {q:"What multiversal phenomenon occurs when the boundary between two universes erodes and they collide, destroying one or both realities?", o:["An Incursion","A Nexus Event","The Convergence","An Emergence"], a:0},
+    {q:"Which warning from Clea at the end of Doctor Strange in the Multiverse of Madness directly sets up the multiversal crisis?", o:["Dormammu has escaped the Dark Dimension","The Scarlet Witch has conquered Earth-838","Doctor Strange caused an Incursion and must help fix it","The TVA has pruned Kamar-Taj"], a:2},
+    {q:"Why is there friction between Sam Wilson's team and Valentina's team heading into Avengers: Doomsday?", o:["Sam Wilson sided with Namor against Wakanda","Both teams claim the official \"Avengers\" name and legitimacy","The New Avengers destroyed the TVA","Sam Wilson refused to share Vibranium"], a:1},
+    {q:"How is the classic X-Men universe directly linked to Earth-616 heroes before Doomsday?", o:["Professor X telepathically contacted Wong","Magneto invaded New Asgard","Cyclops joined Sam Wilson's Avengers","Monica Rambeau is stranded in that reality alongside Beast and Maria Rambeau (Binary)"], a:3},
+    {q:"What role does Loki hold across the multiverse entering Avengers: Doomsday?", o:["He sits at the End of Time personally sustaining the multiverse branches as a living Temporal Loom","He leads the TVA's Minutemen army","He rules New Asgard alongside Thor","He is imprisoned in the Quantum Realm"], a:0},
+    {q:"Which upcoming MCU event film serves as the direct sequel and conclusion to the story begun in Avengers: Doomsday?", o:["Avengers: Kang Dynasty","Avengers: Forever","Avengers: Secret Wars","Avengers: Age of Doom"], a:2}
+  ]}
+];
+
+/* ---------------- CHARACTERS ---------------- */
+/* bands: s >=90, a 80-89, b 70-79, c 60-69, d 50-59, e 35-49, f <35 */
+var PHASE_CHARS = {
+  1:{ s:{n:"Iron Man", t:"You built this in a cave. With a box of scraps."},
+      a:{n:"Captain America", t:"You can do this all day."},
+      b:{n:"Thor", t:"Worthy of the hammer, most of the time."},
+      c:{n:"Black Widow", t:"Quiet, sharp, always one step ahead."},
+      d:{n:"Hawkeye", t:"Never misses the big ones. Small ones, sometimes."},
+      e:{n:"Phil Coulson", t:"The heart of the team. Also the trivia guy."},
+      f:{n:"SHIELD Cadet", t:"Phase 1 rewatch starts tonight."} },
+  2:{ s:{n:"Vision", t:"Worthy. The Mind Stone approves."},
+      a:{n:"Scarlet Witch", t:"Chaos magic levels of MCU knowledge."},
+      b:{n:"Winter Soldier", t:"Precise, relentless, slightly haunted."},
+      c:{n:"Falcon", t:"Solid instincts. On your left."},
+      d:{n:"Ant-Man", t:"Small details slip past. Big picture is fine."},
+      e:{n:"War Machine", t:"Boom, you looked. Now look again."},
+      f:{n:"HYDRA Grunt", t:"Hail HYDRA. Cut off one head..."} },
+  3:{ s:{n:"Doctor Strange", t:"You saw 14,000,605 futures and picked right."},
+      a:{n:"Spider-Man", t:"Friendly neighbourhood expert."},
+      b:{n:"Black Panther", t:"Wakanda forever. Knowledge is your vibranium."},
+      c:{n:"Star-Lord", t:"Rogue charm, decent recall."},
+      d:{n:"War Machine", t:"Right ideas, some missed cues."},
+      e:{n:"Hawkeye", t:"Retired but still accurate on the classics."},
+      f:{n:"Dusted", t:"You got snapped on the Infinity Saga details."} },
+  4:{ s:{n:"Loki", t:"Glorious purpose. And glorious memory."},
+      a:{n:"Scarlet Witch", t:"You rewrite reality with your answers."},
+      b:{n:"Wong", t:"The Sorcerer Supreme of MCU trivia."},
+      c:{n:"Ms. Marvel", t:"Enthusiastic, mostly right, totally charming."},
+      d:{n:"Kate Bishop", t:"Great aim, occasional friendly fire."},
+      e:{n:"Mysterio", t:"Some of those answers were illusions."},
+      f:{n:"Nexus Variant", t:"Your timeline branched off the movies."} },
+  5:{ s:{n:"Loki, God of Stories", t:"You hold every branch of the MCU together."},
+      a:{n:"Deadpool", t:"Maximum effort. Maximum recall."},
+      b:{n:"Wolverine", t:"Best there is at what you do. Mostly."},
+      c:{n:"Shang-Chi", t:"Steady hands, a few rings missing."},
+      d:{n:"Yelena Belova", t:"Chaotic energy, decent score, great poshlost."},
+      e:{n:"TVA Analyst", t:"You have read the file. Once. Quickly."},
+      f:{n:"Void Variant", t:"Pruned. Alioth is coming."} },
+  6:{ s:{n:"Reed Richards", t:"You stretched your memory across the whole saga."},
+      a:{n:"Doctor Strange", t:"You know exactly which universe this is."},
+      b:{n:"Sam Wilson", t:"You carry the shield. Almost perfectly."},
+      c:{n:"Silver Surfer", t:"You surf the surface. Dig deeper."},
+      d:{n:"Sue Storm", t:"Invisible on the new stuff."},
+      e:{n:"TVA Analyst", t:"Doomsday files need one more read."},
+      f:{n:"Doombot", t:"Impostor detected. Doctor Doom is disappointed."} }
+};
+
+var OVERALL = [
+  {min:95, n:"Iron Man", t:"Genius, billionaire, playboy, MCU historian. Flawless run."},
+  {min:90, n:"Captain America", t:"You can do this all day, and you did. Shield-worthy."},
+  {min:85, n:"Thor", t:"Point Break levels of knowledge. Worthy of Mjolnir."},
+  {min:75, n:"Doctor Strange", t:"You saw every timeline and still picked the right answers."},
+  {min:65, n:"Spider-Man", t:"Friendly neighbourhood expert. A few misses, huge potential."},
+  {min:55, n:"Black Widow", t:"Always one step ahead. Clean, controlled run."},
+  {min:45, n:"Star-Lord", t:"Rogue charm, real MCU knowledge, a few dumb decisions."},
+  {min:35, n:"Hawkeye", t:"Quietly accurate on the classics, shaky on the new stuff."},
+  {min:25, n:"Phil Coulson", t:"The heart of the team. Rewatch party starts now."},
+  {min:0,  n:"SHIELD Cadet", t:"Everyone starts somewhere. Phase 1, from the top."}
+];
+
+/* ---------------- HELPERS ---------------- */
+function el(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function pctOf(a,b){ return b ? Math.round(a/b*100) : 0; }
+function bandFor(p){ if(p>=90)return"s"; if(p>=80)return"a"; if(p>=70)return"b"; if(p>=60)return"c"; if(p>=50)return"d"; if(p>=35)return"e"; return"f"; }
+function overallFor(p){ for(var i=0;i<OVERALL.length;i++){ if(p>=OVERALL[i].min) return OVERALL[i]; } return OVERALL[OVERALL.length-1]; }
+
+var toastT = null;
+function toast(msg){
+  var t = el("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+function show(id){
+  var all = document.querySelectorAll(".screen");
+  for(var i=0;i<all.length;i++) all[i].classList.remove("active");
+  el(id).classList.add("active");
+  window.scrollTo(0,0);
+}
+
+/* ---------------- FLATTEN ---------------- */
+var FLAT = [];
+(function(){
+  PHASES.forEach(function(p){
+    p.qs.forEach(function(q){ FLAT.push({ phase:p.id, q:q.q, o:q.o, a:q.a }); });
+  });
+})();
+
+/* ---------------- STORAGE / CONFIG ---------------- */
+var LS = { profile:"mcuq_profile", cfg:"mcuq_cfg", local:"mcuq_local_lb" };
+
+function readJSON(key, fallback){
+  try{ var v = JSON.parse(localStorage.getItem(key)); return v === null ? fallback : v; }
+  catch(e){ return fallback; }
+}
+function writeJSON(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+
+function getCfg(){
+  var p = new URLSearchParams(location.search);
+  var c = readJSON(LS.cfg, {});
+  if(!c || typeof c !== "object") c = {};
+  var changed = false;
+  if(p.get("sb")){ c.url = p.get("sb"); changed = true; }
+  if(p.get("sbk")){ c.key = p.get("sbk"); changed = true; }
+  if(changed) writeJSON(LS.cfg, c);
+  var url = (c.url || DEFAULT_BACKEND.url || "").replace(/\/+$/,"");
+  var key = c.key || DEFAULT_BACKEND.key || "";
+  var table = c.table || DEFAULT_BACKEND.table || "mcu_quiz_scores";
+  return { url:url, key:key, table:table };
+}
+function cloudReady(){ var c = getCfg(); return !!(c.url && c.key); }
+
+function localGet(){ var a = readJSON(LS.local, []); return Array.isArray(a) ? a : []; }
+function localAdd(row){
+  var a = localGet(); a.push(row);
+  a.sort(function(x,y){ return (y.total - x.total) || (new Date(x.created_at) - new Date(y.created_at)); });
+  writeJSON(LS.local, a.slice(0,300));
+}
+
+async function cloudPost(row){
+  var c = getCfg();
+  var res = await fetch(c.url + "/rest/v1/" + c.table, {
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "apikey":c.key,
+      "Authorization":"Bearer " + c.key,
+      "Prefer":"return=minimal"
+    },
+    body: JSON.stringify(row)
+  });
+  if(!res.ok){
+    var body = "";
+    try{ body = await res.text(); }catch(e){}
+    throw new Error("HTTP " + res.status + (body ? " - " + body.slice(0,160) : ""));
+  }
+}
+
+async function cloudGet(){
+  var c = getCfg();
+  var url = c.url + "/rest/v1/" + c.table +
+    "?select=name,squad,total,phase_scores,characters,created_at" +
+    "&order=total.desc,created_at.asc&limit=100";
+  var res = await fetch(url, { headers:{ "apikey":c.key, "Authorization":"Bearer " + c.key } });
+  if(!res.ok){
+    var body = "";
+    try{ body = await res.text(); }catch(e){}
+    throw new Error("HTTP " + res.status + (body ? " - " + body.slice(0,160) : ""));
+  }
+  return await res.json();
+}
+
+/* ---------------- QUIZ STATE ---------------- */
+var S = null;
+
+function phaseRange(pid){
+  var from = 0, to = 0;
+  for(var i=0;i<FLAT.length;i++){
+    if(FLAT[i].phase === pid){ if(!from) from = i+1; to = i+1; }
+  }
+  return { from:from, to:to };
+}
+function phaseStats(pid){
+  var correct = 0, total = 0;
+  for(var i=0;i<FLAT.length;i++){
+    if(FLAT[i].phase !== pid) continue;
+    total++;
+    var an = S.answers[i];
+    if(an && an.ok) correct++;
+  }
+  return { correct:correct, total:total };
+}
+
+function startQuiz(){
+  var name = el("nameInput").value.trim().replace(/\s+/g," ");
+  if(name.length < 2){ toast("Name kottu (min 2 letters) — leaderboard lo ide kanipistundi."); el("nameInput").focus(); return; }
+  var squad = el("squadInput").value.trim().replace(/\s+/g," ");
+  writeJSON(LS.profile, { name:name, squad:squad });
+  S = { name:name, squad:squad, i:0, answers:[], locked:false, total:0, submitted:false, finished:false };
+  el("loginStatus").textContent = "";
+  show("screen-quiz");
+  renderQ();
+}
+
+function renderQ(){
+  var q = FLAT[S.i];
+  S.locked = false;
+  el("qPhase").textContent = PHASES[q.phase-1].name;
+  el("qPhaseName").textContent = PHASES[q.phase-1].sub;
+  el("qNum").textContent = "Question " + (S.i+1) + " of " + FLAT.length;
+  el("bar").style.width = (S.i / FLAT.length * 100) + "%";
+  el("qText").textContent = q.q;
+
+  var box = el("options");
+  box.innerHTML = "";
+  q.o.forEach(function(opt, k){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt";
+    var key = document.createElement("span"); key.className = "key"; key.textContent = "ABCD".charAt(k);
+    var txt = document.createElement("span"); txt.className = "txt"; txt.textContent = opt;
+    b.appendChild(key); b.appendChild(txt);
+    b.addEventListener("click", function(){ choose(k); });
+    box.appendChild(b);
+  });
+
+  var fb = el("feedback");
+  fb.className = "feedback"; fb.innerHTML = "";
+
+  var nb = el("nextBtn");
+  nb.disabled = true;
+  nb.textContent = (S.i === FLAT.length-1) ? "See my result" : "Next question";
+  window.scrollTo(0,0);
+}
+
+function choose(k){
+  if(!S || S.locked) return;
+  S.locked = true;
+  var q = FLAT[S.i];
+  var ok = (k === q.a);
+  S.answers[S.i] = { chosen:k, ok:ok };
+
+  var opts = el("options").querySelectorAll(".opt");
+  for(var i=0;i<opts.length;i++){
+    opts[i].disabled = true;
+    if(i === q.a) opts[i].classList.add("correct");
+    if(i === k && !ok) opts[i].classList.add("wrong");
+    if(i === k) opts[i].classList.add("picked");
+  }
+
+  var fb = el("feedback");
+  fb.className = "feedback show " + (ok ? "ok" : "no");
+  fb.innerHTML =
+    '<div class="fb-title">' + (ok ? "Correct" : "Not quite") + '</div>' +
+    '<div class="fb-body">' +
+      (ok
+        ? 'Answer: <b>' + "ABCD".charAt(q.a) + ") " + esc(q.o[q.a]) + '</b>'
+        : 'You picked <b>' + "ABCD".charAt(k) + ") " + esc(q.o[k]) + '</b> &middot; Correct: <b>' +
+          "ABCD".charAt(q.a) + ") " + esc(q.o[q.a]) + '</b>') +
+    '</div>';
+
+  el("nextBtn").disabled = false;
+}
+
+function nextQ(){
+  if(!S || !S.locked) return;
+  var cur = FLAT[S.i];
+  var lastOfPhase = (S.i === FLAT.length-1) || (FLAT[S.i+1].phase !== cur.phase);
+  if(lastOfPhase){ showPhaseSummary(cur.phase); return; }
+  S.i++;
+  renderQ();
+}
+
+function showPhaseSummary(pid){
+  var st = phaseStats(pid);
+  var pct = pctOf(st.correct, st.total);
+  var ch = PHASE_CHARS[pid][bandFor(pct)];
+
+  el("psPhase").textContent = PHASES[pid-1].name + " complete — " + PHASES[pid-1].sub;
+  el("psScore").innerHTML = st.correct + "<small>/" + st.total + "</small>";
+  el("psPct").textContent = pct + "% on a 100-point scale";
+  el("psChar").textContent = ch.n;
+  el("psTag").textContent = ch.t;
+
+  var done = 0, right = 0;
+  for(var i=0;i<FLAT.length;i++){
+    if(FLAT[i].phase !== pid) continue;
+    done++; if(S.answers[i] && S.answers[i].ok) right++;
+  }
+  el("psNote").textContent = right + " of " + done + " correct in " + PHASES[pid-1].name + ".";
+
+  el("psContinue").textContent = (pid === PHASES.length) ? "See my final result" : "Continue to " + PHASES[pid].name;
+  el("psContinue").onclick = function(){
+    if(pid === PHASES.length){ finish(); return; }
+    S.i++; show("screen-quiz"); renderQ();
+  };
+
+  show("screen-phase");
+}
+
+function finish(){
+  var total = 0;
+  for(var i=0;i<FLAT.length;i++){ if(S.answers[i] && S.answers[i].ok) total++; }
+  S.total = total;
+  S.finished = true;
+  var pct = pctOf(total, FLAT.length);
+  var ch = overallFor(pct);
+
+  el("rsName").textContent = S.name + (S.squad ? "  ·  " + S.squad : "");
+  el("rsScore").innerHTML = total + "<small>/" + FLAT.length + "</small>";
+  el("rsPct").textContent = pct + "% overall";
+  el("rsChar").textContent = ch.n;
+  el("rsTag").textContent = ch.t;
+
+  var grid = el("rsGrid"); grid.innerHTML = "";
+  PHASES.forEach(function(p){
+    var st = phaseStats(p.id);
+    var pp = pctOf(st.correct, st.total);
+    var pc = PHASE_CHARS[p.id][bandFor(pp)];
+    var row = document.createElement("div");
+    row.className = "prow";
+    row.innerHTML = '<span class="pn">' + p.name + '</span>' +
+                    '<span class="pc">' + esc(pc.n) + '</span>' +
+                    '<span class="ps">' + st.correct + '/' + st.total + ' · ' + pp + '%</span>';
+    grid.appendChild(row);
+  });
+
+  var rev = el("rsReviewBody"); rev.innerHTML = "";
+  var wrong = 0;
+  FLAT.forEach(function(q, i){
+    var an = S.answers[i];
+    if(an && an.ok) return;
+    wrong++;
+    var d = document.createElement("div");
+    d.className = "rev-item";
+    var picked = an ? ("ABCD".charAt(an.chosen) + ") " + esc(q.o[an.chosen])) : "Not answered";
+    d.innerHTML = '<div class="rev-q">Q' + (i+1) + ' · ' + esc(q.q) + '</div>' +
+                  '<div class="rev-a">Your answer: <span class="bad">' + picked + '</span><br>' +
+                  'Correct: <span class="good">' + "ABCD".charAt(q.a) + ") " + esc(q.o[q.a]) + '</span></div>';
+    rev.appendChild(d);
+  });
+  if(wrong === 0){
+    rev.innerHTML = '<div class="rev-item"><div class="rev-a good">Perfect run. Nothing to review.</div></div>';
+  }
+  el("rsReview").open = false;
+
+  show("screen-result");
+  submitScore();
+}
+
+async function submitScore(){
+  var phaseScores = [], chars = [];
+  PHASES.forEach(function(p){
+    var st = phaseStats(p.id);
+    var pp = pctOf(st.correct, st.total);
+    phaseScores.push({ phase:p.id, correct:st.correct, total:st.total, pct:pp });
+    chars.push(PHASE_CHARS[p.id][bandFor(pp)].n);
+  });
+
+  var row = {
+    name: S.name,
+    squad: S.squad || "",
+    total: S.total,
+    phase_scores: phaseScores,
+    characters: chars,
+    created_at: new Date().toISOString()
+  };
+
+  if(S.submitted) return;
+  S.submitted = true;
+
+  var st = el("rsStatus");
+  localAdd(row);
+
+  if(!cloudReady()){
+    st.className = "status";
+    st.textContent = "Score saved on this device. Shared leaderboard configure cheyyaledu — host setup chudandi.";
+    return;
+  }
+
+  st.className = "status";
+  st.textContent = "Submitting to the shared leaderboard...";
+  try{
+    await cloudPost({
+      name: row.name,
+      squad: row.squad,
+      total: row.total,
+      phase_scores: row.phase_scores,
+      characters: row.characters
+    });
+    st.className = "status ok";
+    st.textContent = "Submitted to the shared leaderboard.";
+  }catch(e){
+    st.className = "status err";
+    st.textContent = "Shared leaderboard failed (" + e.message + "). Score saved on this device only.";
+  }
+}
+
+/* ---------------- LEADERBOARD ---------------- */
+async function openLeaderboard(){
+  show("screen-lb");
+  var body = el("lbBody");
+  var mode = el("lbMode");
+  body.innerHTML = '<div class="muted">Loading...</div>';
+
+  var rows = null, err = null;
+  if(cloudReady()){
+    mode.textContent = "Shared across everyone who plays";
+    try{ rows = await cloudGet(); }catch(e){ err = e.message; }
+  }
+  if(rows === null){
+    rows = localGet();
+    mode.textContent = err ? ("Shared leaderboard unreachable — showing this device only")
+                           : "This device only (shared leaderboard not configured)";
+  }
+
+  if(!rows || !rows.length){
+    body.innerHTML = '<div class="muted">Innka evaru play cheyyaleru. Nuvve first!</div>' +
+                     (err ? '<div class="status err">' + esc(err) + '</div>' : '');
+    return;
+  }
+
+  var html = '<table class="lb"><thead><tr><th></th><th>Player</th><th>Score</th><th>Character</th></tr></thead><tbody>';
+  rows.forEach(function(r, i){
+    var chars = Array.isArray(r.characters) ? r.characters : [];
+    var overall = chars.length ? chars[chars.length-1] : "";
+    var pct = pctOf(r.total, FLAT.length);
+    var oc = overallFor(pct).n;
+    var mine = S && r.name === S.name && r.total === S.total;
+    html += '<tr class="' + (mine ? "me" : "") + '">' +
+      '<td class="rk">' + (i+1) + '</td>' +
+      '<td class="nmcell">' + esc(r.name || "Player") +
+        '<small>' + (r.squad ? esc(r.squad) + " · " : "") + (r.created_at ? new Date(r.created_at).toLocaleDateString("en-IN") : "") + '</small></td>' +
+      '<td class="sc">' + r.total + '<small>/' + FLAT.length + '</small><br><small>' + pct + '%</small></td>' +
+      '<td>' + esc(oc) + '</td></tr>';
+  });
+  html += '</tbody></table>';
+  if(err) html += '<div class="status err">' + esc(err) + '</div>';
+  body.innerHTML = html;
+}
+
+/* ---------------- SHARE ---------------- */
+function shareResult(){
+  if(!S || !S.total && S.total !== 0) return;
+  var pct = pctOf(S.total, FLAT.length);
+  var ch = overallFor(pct).n;
+  var lines = [];
+  lines.push("Marvel Quizz — " + S.name);
+  lines.push("Score: " + S.total + "/" + FLAT.length + " (" + pct + "%)");
+  lines.push("My MCU character: " + ch);
+  PHASES.forEach(function(p){
+    var st = phaseStats(p.id);
+    var pp = pctOf(st.correct, st.total);
+    lines.push("  " + p.name + ": " + st.correct + "/" + st.total + " (" + pp + "%) — " + PHASE_CHARS[p.id][bandFor(pp)].n);
+  });
+  var u = new URL(location.href); u.hash = "";
+  lines.push("Nuvvu try chey: " + u.toString());
+  var text = lines.join("\n");
+
+  if(navigator.share){
+    navigator.share({ title:"Marvel Quizz", text:text }).catch(function(){});
+    return;
+  }
+  copyText(text);
+}
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast("Result copy ayyindi — paste cheyyi."); },
+      function(){ fallbackCopy(text); });
+  } else { fallbackCopy(text); }
+}
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); toast("Result copy ayyindi — paste cheyyi."); }
+  catch(e){ toast("Copy kudaraledu. Screenshot teesuko."); }
+  document.body.removeChild(ta);
+}
+
+/* ---------------- SETUP MODAL ---------------- */
+function openSetup(){
+  var c = getCfg();
+  el("cfgUrl").value = c.url || "";
+  el("cfgKey").value = c.key || "";
+  el("cfgStatus").textContent = "";
+  el("setupModal").classList.add("open");
+}
+function saveCfg(){
+  var url = el("cfgUrl").value.trim().replace(/\/+$/,"");
+  var key = el("cfgKey").value.trim();
+  if(!url || !key){ el("cfgStatus").className = "status err"; el("cfgStatus").textContent = "Rendu fields kavali."; return; }
+  writeJSON(LS.cfg, { url:url, key:key, table:"mcu_quiz_scores" });
+  el("cfgStatus").className = "status ok";
+  el("cfgStatus").textContent = "Saved. Leaderboard shared mode lo untundi.";
+}
+function makeShareLink(){
+  var c = getCfg();
+  if(!c.url || !c.key){ el("cfgStatus").className = "status err"; el("cfgStatus").textContent = "Mundu URL and key save cheyyi."; return; }
+  var u = new URL(location.href); u.hash = "";
+  u.search = "?sb=" + encodeURIComponent(c.url) + "&sbk=" + encodeURIComponent(c.key);
+  var link = u.toString();
+  el("cfgStatus").className = "status";
+  el("cfgStatus").innerHTML = 'Share link:<br><span style="word-break:break-all;color:#cfe0ff">' + esc(link) + '</span>';
+  copyText(link);
+}
+
+/* ---------------- WIRING ---------------- */
+(function init(){
+  var stamp = "Marvel Quizz v1.2 · 11 Dec 2026";
+  el("stamp").textContent = stamp;
+
+  var prof = readJSON(LS.profile, null);
+  if(prof && prof.name){ el("nameInput").value = prof.name; }
+  if(prof && prof.squad){ el("squadInput").value = prof.squad; }
+
+  el("startBtn").addEventListener("click", startQuiz);
+  el("nameInput").addEventListener("keydown", function(e){ if(e.key === "Enter") startQuiz(); });
+  el("squadInput").addEventListener("keydown", function(e){ if(e.key === "Enter") startQuiz(); });
+  el("nextBtn").addEventListener("click", nextQ);
+
+  el("lbBtn").addEventListener("click", openLeaderboard);
+  el("rsLbBtn").addEventListener("click", openLeaderboard);
+  el("lbBack").addEventListener("click", function(){
+    if(S && S.finished) show("screen-result");
+    else if(S) { show("screen-quiz"); }
+    else show("screen-login");
+  });
+  el("rulesBtn").addEventListener("click", function(){
+    toast("100 questions, 6 phases. Prati question ki instant answer. Prati phase ki 100-point scale and oka character.");
+  });
+  el("quitBtn").addEventListener("click", function(){
+    if(confirm("Quiz aapesi login ki vellala? Ippati varaku answers save avvavu.")){ S = null; show("screen-login"); }
+  });
+  el("againBtn").addEventListener("click", function(){
+    S = null; el("loginStatus").textContent = ""; show("screen-login");
+  });
+  el("shareBtn").addEventListener("click", shareResult);
+
+  el("setupBtn").addEventListener("click", openSetup);
+  el("cfgSave").addEventListener("click", saveCfg);
+  el("cfgShare").addEventListener("click", makeShareLink);
+  el("cfgClose").addEventListener("click", function(){ el("setupModal").classList.remove("open"); });
+  el("setupModal").addEventListener("click", function(e){ if(e.target === el("setupModal")) el("setupModal").classList.remove("open"); });
+
+  document.addEventListener("keydown", function(e){
+    if(!el("screen-quiz").classList.contains("active")) return;
+    if(["1","2","3","4"].indexOf(e.key) >= 0){ choose(parseInt(e.key,10)-1); }
+    if(e.key === "Enter" && !el("nextBtn").disabled){ nextQ(); }
+  });
+
+  el("loginStatus").textContent = cloudReady() ? "" : "";
+})();
+</script>
+</body>
+</html>
